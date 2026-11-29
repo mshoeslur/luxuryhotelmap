@@ -31,7 +31,7 @@ const FS = [
   {
     name: "Hotel Name",
     city: "City, Country",
-    region: "North America",        // see Regions below
+    region: "North America",        // one of the 8 regions below
     lat: 40.7614,
     lng: -73.9743,
     tags: ["Beach", "Spa", "Golf", "Ski"],  // subset of valid tags
@@ -47,12 +47,16 @@ const FS = [
 ```
 
 ### Valid Regions
+These must match the region buttons (`data-r` values on `.rchip`) exactly, or the button finds nothing.
 ```
-"North America"
-"Central & South America"
-"Europe"
-"Middle East & Africa"
-"Asia & Pacific"
+"North America"     USA (incl. Hawaii & Key West), Canada, Bermuda
+"Central America"   Mexico, Central America incl. Costa Rica & Panama, all Caribbean islands (incl. Puerto Rico & USVI)
+"South America"     Colombia, Peru, Brazil, Argentina, Chile, Ecuador, Uruguay, etc.
+"Europe"            Europe incl. Turkey, Cyprus, Russia, Armenia, Georgia, Azerbaijan
+"Middle East"       Gulf states, Saudi Arabia, Jordan, Lebanon, Israel, Oman, Kuwait, Bahrain, Qatar
+"Africa"            All of Africa incl. Egypt, Morocco, and Indian Ocean islands (Mauritius, Seychelles, Zanzibar)
+"Asia"              East, South & Southeast Asia, Maldives, Sri Lanka, Central Asia (Kazakhstan, Uzbekistan)
+"Oceania"           Australia, New Zealand, Fiji, French Polynesia, Palau
 ```
 
 ### Valid Tags
@@ -142,7 +146,7 @@ All use `brand: "Accor"`. Sub-brands by name:
 
 ## UI Features
 - **Top bar**: Logo, search box, nav links (Blog, Brands, Hotel of the Day), Log In button, dark mode toggle
-- **Region chips** (below top bar): All regions + individual regions — not yet wired to filter logic
+- **Region chips** (below top bar): All regions + 8 individual regions. Each shows hotels whose `region` exactly matches the chip label.
 - **Left sidebar filters**:
   - Brand (checkbox per brand group)
   - Hotel Collections (Edit, FHR, PHR, LHW, SLH, R&C) — not yet wired
