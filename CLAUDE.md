@@ -1,19 +1,23 @@
 # Luxury Hotel Map — Project Context for Claude Code
 
 ## Project Overview
-A single-file interactive luxury hotel map (`index.html`) built with Leaflet.js + CartoDB tiles. It plots ~1,011 luxury hotels worldwide, color-coded by brand group. The file is self-contained — all data, styles, and logic live in one HTML file.
+A single-file interactive luxury hotel map (`index.html`) built with Leaflet.js + CARTO basemap tiles. It plots 1,873 luxury hotels worldwide, color-coded by brand group. The file is self-contained — all data, styles, and logic live in one HTML file.
 
 ---
 
 ## File Structure
-- **`index.html`** — the entire app (was originally named `four-seasons-map.html`, now at 1,155 hotels)
+- **`index.html`** — the entire app (was originally named `four-seasons-map.html`)
 - **`CLAUDE.md`** — this file
 
 ---
 
 ## Tech Stack
 - **Leaflet.js** (map rendering, pins, popups)
-- **CartoDB** tile layer (dark/light basemap)
+- **CARTO** basemap tiles — Positron (`light_all`) by default, Dark Matter (`dark_all`) in dark mode
+  - **CARTO now requires an API key** (since Aug 2026). Without it, every tile is stamped "API KEY REQUIRED".
+  - The key lives in one constant, `CARTO_KEY`, next to the map setup code, and is appended to both tile URLs as `?key=`.
+  - Free tier: 5M tile requests/month non-commercial, 1M commercial. Key dashboard: https://carto.com/basemaps/apikey/
+  - Keep the attribution `© OpenStreetMap contributors © CARTO` (required by CARTO's terms).
 - **Vanilla JS** — no build step, no npm, no frameworks
 - Single HTML file with embedded CSS and JS
 
@@ -36,7 +40,7 @@ const FS = [
     opened: 1904,                   // year integer or null
     renovated: null,                // year integer or null
     stars: null,                    // not currently used
-    url: "https://..."              // direct hotel URL
+    url: "https://..."              // direct hotel URL, or null if not yet known
   },
   ...
 ];
@@ -87,12 +91,12 @@ const BRAND_COLOR = {
 
 ---
 
-## Brands Currently Mapped (1,011 hotels total)
+## Brands Currently Mapped (1,873 hotels total)
 
-### Four Seasons (144 pins — gold)
+### Four Seasons (143 pins — gold)
 - Four Seasons Hotels & Resorts — full global portfolio
 
-### Hyatt (285 pins — metro blue)
+### Hyatt (284 pins — metro blue)
 All use `brand: "Hyatt"`. Sub-brands identified by name:
 - **The Standard** (12) — name starts with "The Standard"
 - **Thompson Hotels** (20) — name starts with "Thompson"
@@ -102,7 +106,7 @@ All use `brand: "Hyatt"`. Sub-brands identified by name:
 - **Unbound Collection** (67) — name ends with "- Unbound"
 - **Grand Hyatt** (75) — name starts with "Grand Hyatt"
 
-### Hilton (320 pins — neon green)
+### Hilton (319 pins — neon green)
 All use `brand: "Hilton"`. Sub-brands by name:
 - **Signia by Hilton** (8) — name starts with "Signia by Hilton"
 - **LXR Hotels & Resorts** (20) — name contains "LXR Hotels & Resorts"
@@ -111,19 +115,23 @@ All use `brand: "Hilton"`. Sub-brands by name:
 - **Canopy by Hilton** (52) — name starts with "Canopy by Hilton"
 - **Curio Collection** (144) — name ends with "- Curio"
 
-### Marriott (87 pins — deep red)
+### Marriott (467 pins — deep red)
 All use `brand: "Marriott"`. Sub-brands by name:
-- **EDITION** (21) — name ends with "EDITION"
-- **St. Regis** (61) — name starts with "The St. Regis" or "St. Regis"
+- **EDITION + St. Regis** (86 combined) — EDITION names end with "EDITION"; St. Regis names start with "The St. Regis" or "St. Regis"
+- **The Ritz-Carlton** (124) — name contains "Ritz-Carlton", plus "Hotel Arts Barcelona" and "Sharq Village & Spa, a Ritz-Carlton Hotel". Includes 9 Ritz-Carlton Reserves (Dorado Beach, Higashiyama Niseko, Mandapa, Nekajui, Nujuma, Phulay Bay, Rissai Valley, Siari, Zadún) and Emirates Wolgan Valley, a Ritz-Carlton Lodge (coming soon). Yacht Collection ships are deliberately excluded (no fixed location).
+- **JW Marriott** (113) — name starts with "JW Marriott"
+- **The Luxury Collection** (144) — name contains "Luxury Collection", plus "Domes White Coast Milos" and "Houston Grand Hotel - River Oaks" (Marriott lists both without the suffix). ITC hotels in India/Sri Lanka are included here.
 
-### IHG (158 pins — orange)
+### IHG (386 pins — orange)
 All use `brand: "IHG"`. Sub-brands by name:
+- **InterContinental** (229) — name starts with "InterContinental"
 - **Regent** (16) — name starts with "Regent" or "Carlton Cannes"
 - **Vignette Collection** (27) — name ends with "Vignette Collection"
 - **Six Senses** (27) — name starts with "Six Senses"
 - **Kimpton** (88) — name starts with "Kimpton" or "Onyria Quinta"
 
-### Accor (167 pins — yellow/gold)
+### Accor (274 pins — yellow/gold)
+Note: Accor grew from 167 to 274 in a session not recorded here (Sofitel properties, among others), so the sub-brand counts below are out of date.
 All use `brand: "Accor"`. Sub-brands by name:
 - **Raffles** (24) — name starts with "Raffles" or "Le Royal Monceau"
 - **Banyan Tree** (40) — name starts with "Banyan Tree" or "Mandai Rainforest" or "Mamula Island" or "Ubuyu"
@@ -142,8 +150,8 @@ All use `brand: "Accor"`. Sub-brands by name:
   - Stars (5, 4.5, 4) — not yet wired
   - Amenities (Beach, Golf, Spa, Ski)
 - **Right panel**: Hotel list cards showing name, city·region, amenity tags, Rooms | Opened | Renovated
-- **Map pins**: Colored circles, click to open popup with hotel details and link
-- **Dark mode**: Fully styled, toggled via ☽/○ button
+- **Map pins**: Colored circles, click to open popup with hotel details and link. The "View hotel ↗" button only appears when `url` is not null.
+- **Dark mode**: Fully styled, toggled via ☽/○ button. Also swaps the map tiles between CARTO light (`lightTiles`) and dark (`darkTiles`) layers.
 
 ---
 
@@ -153,10 +161,11 @@ All use `brand: "Accor"`. Sub-brands by name:
 3. **Unbound Collection suffix** — all Unbound Collection hotels must have `" - Unbound"` appended to their name
 4. **Vignette Collection suffix** — all Vignette Collection hotels must have `", Vignette Collection"` appended to their name
 5. **Coordinates** — use accurate lat/lng; for island/resort properties be precise, not just city center
-6. **URL format** — use the direct hotel page URL, not a search results page
+6. **URL format** — use the direct hotel page URL, not a search results page. If no reliable direct URL is available, use `null` rather than guessing (the popup hides the button)
 7. **Null vs omit** — always include all fields; use `null` for unknown values, never omit a field
 8. **JS comments** — do NOT add `//` comments inside the FS array; they break JSON-adjacent parsing in some contexts
-9. **Array integrity** — the array must close with `};` on the last entry followed by `\n];` — always verify after edits
+9. **Array integrity** — the last entry must end with `}` (no trailing comma), followed by `\n];` — always verify after edits
+10. **Verify against official lists** — brand sites often load their hotel lists in the browser, so they may not be readable by fetching. When that happens, ask for screenshots of each region's list and reconcile region by region against the site's own counts.
 
 ---
 
@@ -185,10 +194,20 @@ This project was built over multiple chat sessions. The data was populated brand
 - Marriott: EDITION, St. Regis
 - IHG: Regent, Vignette, Six Senses, Kimpton
 - Accor: Raffles, Banyan Tree, Emblems Collection, Fairmont
+- IHG: InterContinental (229, from IHG's official InterContinental directory)
+- Marriott: Ritz-Carlton (incl. Reserves), JW Marriott, Luxury Collection
+- Map fix: added CARTO API key to tile URLs; dark mode now swaps to dark tiles
+
+## Data Quality Status (to-do)
+- **Luxury Collection** — verified hotel-by-hotel against Marriott's region lists (matches 144).
+- **InterContinental** — names and URLs from IHG's official directory. That directory lists ~229, not the commonly quoted 244; the difference is likely pipeline/coming-soon hotels, which are not yet added.
+- **Ritz-Carlton & JW Marriott** — compiled from general knowledge, NOT verified against an official list. Recent openings may be missing and a few may have closed or rebranded. Verify next, the same way as Luxury Collection.
+- **URLs** — all 381 Marriott entries above (Ritz-Carlton, JW Marriott, Luxury Collection) have `url: null`. Fill in from marriott.com hotel pages.
+- **Coordinates** — InterContinental and Marriott-brand coordinates are estimates. City hotels are close, but some remote resorts (China, Saudi Arabia, Kenya, India) may be off.
+- **Rooms / opened** — `null` for all InterContinental and Marriott-brand entries added in this round, so they're excluded from the Size filter.
 
 ## Brands Still To Add (potential roadmap)
-- Marriott: Ritz-Carlton, Luxury Collection, W Hotels, JW Marriott
+- Marriott: W Hotels
 - Hyatt: Hyatt Regency (luxury tier), Alila (remaining)
-- IHG: InterContinental
 - Accor: Sofitel Legend, Orient Express Hotels
 - Independent: Aman Resorts, Rosewood Hotels, Belmond, Oetker Collection, Capella Hotels
