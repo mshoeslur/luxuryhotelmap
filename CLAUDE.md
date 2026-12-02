@@ -1,7 +1,7 @@
 # Luxury Hotel Map — Project Context for Claude Code
 
 ## Project Overview
-A single-file interactive luxury hotel map (`index.html`) built with Leaflet.js + CARTO basemap tiles. It plots 2,477 luxury hotels worldwide, color-coded by brand group. The file is self-contained — all data, styles, and logic live in one HTML file.
+A single-file interactive luxury hotel map (`index.html`) built with Leaflet.js + CARTO basemap tiles. It plots 2,477 luxury hotels worldwide, color-coded by brand group. `index.html` holds the styles and logic; **the hotel data lives in the owner's Google Sheet** and is loaded at page start.
 
 ---
 
@@ -23,8 +23,16 @@ A single-file interactive luxury hotel map (`index.html`) built with Leaflet.js 
 
 ---
 
+## Data Source (IMPORTANT)
+- **The Google Sheet is the single source of truth.** Its "Locations" tab is published to the web as CSV; `index.html` fetches it (`SHEET_CSV_URL` near the top of the script) and builds the `FS` array in the browser. Edit hotels in the Google Sheet, never in `index.html`.
+- Sheet changes appear on the live site within ~5 minutes (Google's publish cache). Code changes still need a commit + push via GitHub Desktop.
+- `rowsToHotels()` maps sheet columns → hotel fields. Required columns (names must not change): Brand, Chain, Location / property, City / region, Region, Latitude, Longitude. Also read: Amenities ("Beach; Spa"), Rooms / keys, Year opened, Year renovated, Official property page, and the collection columns The Edit / FHR / PHR / LHW / SLH / Relais & Châteaux ("Y" = member).
+- Rows without Latitude/Longitude are skipped (that is how the 14 "Not on map" rows stay off the map).
+- The Brands filter is built from the data (`buildBrandFilters()`), so a new brand typed into the sheet appears automatically. `Chain` decides pin colour; anything that isn't Accor/Hyatt/Hilton/IHG/Marriott should be "Boutique".
+- Opening index.html by double-click may or may not load the sheet depending on the browser; the live GitHub Pages site always does.
+
 ## Data Format
-All hotels live in a JS array called `FS` (legacy name, ignore it):
+In the browser, hotels become a JS array called `FS` (legacy name):
 
 ```javascript
 const FS = [
@@ -37,6 +45,7 @@ const FS = [
     tags: ["Beach", "Spa", "Golf", "Ski"],  // subset of valid tags
     brand: "Ritz-Carlton",          // the actual brand (short name) — see Brand Values below
     chain: "Marriott",              // Accor | Hyatt | Hilton | IHG | Marriott | Boutique — drives pin colour
+    collections: ["FHR","LHW"],     // any of "Edit","FHR","PHR","LHW","SLH","R&C" — always present, [] if none
     rooms: 238,                     // integer or null
     opened: 1904,                   // year integer or null
     renovated: null,                // year integer or null
@@ -165,6 +174,13 @@ Belmond Romazzino and Rosewood Schloss Fuschl were previously (wrongly) listed a
 Not added: "Airelles Le Grand Contrôle" (duplicate of Airelles Château de Versailles), Singita "Explore Mobile Tented Camp" (mobile), and 4 Red Carnation rows the spreadsheet flags as "affiliation needs verification" (The Imperial Torquay, Summer Lodge, Mont Rochelle, Hotel Lord Byron).
 Possible data issue to check: The Greenwich Hotel and The Mercer (New York) are listed under Firmdale in the source but are not usually Firmdale properties.
 
+## Collections status
+- **FHR — done (Dec 2026).** Source: Amex's full directory page (3,429 hotels = 1,949 FHR + 1,480 The Hotel Collection), saved by the owner and parsed. 968 FHR hotels matched to the map (name + location + brand-aware matching; ambiguous cases resolved by hand). Amex coordinates replaced estimated ones for all 1,380 matched hotels (FHR + Hotel Collection).
+- The 971 FHR hotels NOT on the map are on the sheet tab **"Suggested additions"** (owner marks Add? Y/N). 67 belong to brands already on the map (likely gaps), 246 to brands not on the map (W, Shangri-La, Anantara, One&Only, Taj, Jumeirah…), 658 independent / membership-only.
+- Amex labels also gave partial LHW / SLH / Relais & Châteaux / Preferred membership for matched hotels — NOT complete lists.
+- **PHR is assumed to mean Preferred Hotels & Resorts** (not an Amex program). Amex's second program is "The Hotel Collection" (THC), which is not tracked as a collection.
+- Still to do: LHW (lhw.com blocks bots — owner copy-pastes "Browse by List" region pages), SLH, Relais & Châteaux, Preferred, The Edit (Chase, login).
+
 ## Master spreadsheet
 `Luxury_Hotel_Locations.xlsx` (sheet "Locations", 23 columns) now holds EVERY hotel: 2,491 rows = all 2,477 map hotels + 14 rows deliberately not on the map (Notes say "Not on map: <reason>").
 - `Chain` (column B) = Accor | Hyatt | Hilton | IHG | Marriott | Boutique — same values as the map's `chain` field. All non-chain brands are simply "Boutique" (including Bulgari, even though Marriott owns it).
@@ -181,7 +197,7 @@ Kempinski, Mandarin Oriental and Omni came from the owner's spreadsheet `Luxury_
 - **Region chips** (below top bar): All regions + 8 individual regions. Each shows hotels whose `region` exactly matches the chip label.
 - **Left sidebar filters**:
   - **Chains**: Accor, Hyatt, Hilton, IHG, Marriott, Boutique (`id="ch-xx"`). A chain checkbox turns all its brands on/off; it shows a partial state when only some of its brands are on.
-  - **Collections** (Edit, FHR, PHR, LHW, SLH, R&C) — not yet wired
+  - **Collections** (Edit, FHR, PHR, LHW, SLH, R&C): checking one or more shows hotels in ANY checked collection (`h.collections`). Only FHR is fully populated so far.
   - **Brands**: all 56 brands A–Z (`id="b-NN"`, `data-chain`). The map filters on brands; chains are bulk toggles. No brands checked = no hotels shown.
   - Size (<50, 50–150, 151–400, 400+ rooms)
   - Stars (5, 4.5, 4) — not yet wired
@@ -217,9 +233,9 @@ Kempinski, Mandarin Oriental and Omni came from the owner's spreadsheet `Luxury_
 ---
 
 ## Deployment
-- Hosted on GitHub Pages
-- Single file — just replace `index.html` and push; site updates in ~60 seconds
-- No build step, no dependencies to install
+- Hosted on GitHub Pages. The owner uses **GitHub Desktop** with a cloned copy of the repo: replace files in the cloned folder → Commit to main → Push origin. Site updates in ~60 seconds.
+- Data changes need no deploy at all — edit the Google Sheet.
+- No build step, no dependencies to install.
 
 ---
 
