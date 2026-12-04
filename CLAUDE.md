@@ -274,3 +274,9 @@ This project was built over multiple chat sessions. The data was populated brand
 - Hyatt: Hyatt Regency (luxury tier), Alila (remaining)
 - Accor: Sofitel Legend, Orient Express Hotels
 - Independent: Aman Resorts, Rosewood Hotels, Belmond, Oetker Collection, Capella Hotels
+
+## Suggestion clean-up (Dec 2026)
+- Reviewed every "Brand already on your map" suggestion against the map: 33 were duplicates of map hotels under other names (e.g. "Thompson Nashville, by Hyatt", "The Surrey, A Corinthia Hotel" = Corinthia New York). Their collection marks (FHR, The Edit, Forbes) and Rating were copied onto the map row, then the suggestion rows were deleted. 7 "Residences" rows attached to mapped hotels were deleted outright. 12 wrong brand labels fixed (e.g. L'Auberge de Sedona isn't Auberge Resorts; Patina is Capella's sister brand; SO/ is separate from Sofitel). Duplicate Auberge Saint-Antoine rows merged.
+- Map fixes: Maison Métier moved from New York City to New Orleans (estimated coordinates); Le Guanahani renamed "Airelles Le Guanahani" (brand Airelles, was Rosewood).
+- Still open (owner to decide): The Quince, Porto Montenegro vs map's Regent Porto Montenegro; Conrad Singapore Marina Bay vs map's Conrad Centennial Singapore (likely renames).
+- Known gap: the Oberoi brand list is missing its flagships (Amarvilas, Rajvilas, The Oberoi Mumbai) — they are in suggestions.
