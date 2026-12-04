@@ -179,7 +179,10 @@ Possible data issue to check: The Greenwich Hotel and The Mercer (New York) are 
 - The 971 FHR hotels NOT on the map are on the sheet tab **"Suggested additions"** (owner marks Add? Y/N). 67 belong to brands already on the map (likely gaps), 246 to brands not on the map (W, Shangri-La, Anantara, One&Only, Taj, Jumeirah…), 658 independent / membership-only.
 - Amex labels also gave partial LHW / SLH / Relais & Châteaux / Preferred membership for matched hotels — NOT complete lists.
 - **PHR is assumed to mean Preferred Hotels & Resorts** (not an Amex program). Amex's second program is "The Hotel Collection" (THC), which is not tracked as a collection.
-- Still to do: LHW (lhw.com blocks bots — owner copy-pastes "Browse by List" region pages), SLH, Relais & Châteaux, Preferred, The Edit (Chase, login).
+- **LHW — done (Dec 2026).** Source: lhw.com "Browse by List" region pages (13 regions, 474 hotels), saved by the owner and parsed. LHW is treated as authoritative for the LHW column (Amex's LHW labels were overridden where LHW's own list disagreed). 18 LHW hotels are on the map; 260 were already FHR suggestions (now flagged LHW too); 196 LHW-only hotels were added to "Suggested addition" with LHW page + address but NO coordinates (to be geocoded only if the owner decides to add them).
+- The suggestions tab is named **"Suggested addition"** (owner renamed it) and has an owner-built **Analysis** tab that references it. Keep its existing columns in place; new columns go at the end ("LHW page", "LHW address", "Number of lists" = COUNTIF of FHR..PHR = "Y").
+- Updating the Google Sheet: send single-tab .xlsx files; owner imports each with File → Import → Upload → "Replace current sheet" while on that tab (keeps the tab, its published CSV link, and the Analysis formulas). Never ask the owner to replace the whole spreadsheet — that would change tab IDs and break the site's data link.
+- Still to do: SLH, Relais & Châteaux, Preferred (PHR), The Edit (Chase, login).
 
 ## Master spreadsheet
 `Luxury_Hotel_Locations.xlsx` (sheet "Locations", 23 columns) now holds EVERY hotel: 2,491 rows = all 2,477 map hotels + 14 rows deliberately not on the map (Notes say "Not on map: <reason>").
