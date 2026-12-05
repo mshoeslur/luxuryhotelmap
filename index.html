@@ -190,6 +190,8 @@ body.dark .leaflet-container{background:#262626}
       <div class="fsection">
         <div class="fsection-hd" onclick="toggleF(this)">Collections <span class="arr">▼</span></div>
         <div class="fsection-body">
+          <div class="frow"><input type="checkbox" id="c-mich" value="Michelin" onchange="applyFilters()"><label for="c-mich">Michelin</label></div>
+          <div class="frow"><input type="checkbox" id="c-forbes" value="Forbes" onchange="applyFilters()"><label for="c-forbes">Forbes</label></div>
           <div class="frow"><input type="checkbox" id="c-edit" value="Edit" onchange="applyFilters()"><label for="c-edit">Edit</label></div>
           <div class="frow"><input type="checkbox" id="c-fhr" value="FHR" onchange="applyFilters()"><label for="c-fhr">FHR</label></div>
           <div class="frow"><input type="checkbox" id="c-phr" value="PHR" onchange="applyFilters()"><label for="c-phr">PHR</label></div>
@@ -273,7 +275,8 @@ function parseCSV(t){
   return rows;
 }
 const YES=/^(y|yes|x|true|✓)$/i;
-const COLL_COLS=[['The Edit','Edit'],['FHR','FHR'],['PHR','PHR'],['LHW','LHW'],['SLH','SLH'],['Relais & Châteaux','R&C']];
+// [sheet column header, filter value]. R&C accepts either header (the sheet renamed "Relais & Châteaux" to "R&C").
+const COLL_COLS=[['Michelin','Michelin'],['Forbes','Forbes'],['The Edit','Edit'],['FHR','FHR'],['PHR','PHR'],['LHW','LHW'],['SLH','SLH'],['R&C','R&C'],['Relais & Châteaux','R&C']];
 function rowsToHotels(rows){
   const head=rows[0].map(x=>x.trim()), col=n=>head.indexOf(n);
   const need=['Brand','Chain','Location / property','City / region','Region','Latitude','Longitude'];
@@ -292,7 +295,7 @@ function rowsToHotels(rows){
       brand:get(r,'Brand'), chain:get(r,'Chain')||'Boutique',
       rooms:int(get(r,'Rooms / keys')), opened:int(get(r,'Year opened')), renovated:int(get(r,'Year renovated')),
       stars:null, url:get(r,'Official property page')||null,
-      collections:COLL_COLS.filter(([h])=>YES.test(get(r,h))).map(([,c])=>c)
+      collections:[...new Set(COLL_COLS.filter(([h])=>YES.test(get(r,h))).map(([,c])=>c))]
     });
   }
   return out;
